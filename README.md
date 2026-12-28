@@ -1,0 +1,160 @@
+﻿# Aviator administration frontend
+
+React, TypeScript, Vite, Tailwind CSS, Shadcn UI and React Router.
+
+## Local development
+
+Run `npm ci` and `npm run dev`. Start the API gateway and open http://localhost:5173/login with an active staff account. Allow the frontend origin at the gateway when using another port.
+Copy `.env.example` to `.env.local` to override the local defaults. Restart Vite after edits.
+Vite embeds public configuration at build time. Never put secrets in VITE variables.
+
+| Variable | Local default | Purpose |
+| --- | --- | --- |
+| VITE_API_URL | http://localhost:7100 | HTTP gateway |
+| VITE_WS_URL | ws://localhost:7100/ws | Public game event stream |
+
+Use HTTPS and WSS gateway URLs for production. Configure the web host to serve index.html for client-side routes.
+
+## Structure
+
+```text
+src/
+  assets/
+    images/
+    logos/
+    icons/
+  pages/
+    errors/
+    auth/
+    dashboard/
+    players/
+    rounds/
+    bets/
+    wallets/
+    payments/
+    transactions/
+    reports/
+    fairness/
+    monitoring/
+    responsible-gaming/
+    users/
+    roles/
+    permissions/
+    audit-logs/
+    settings/
+    profile/
+  components/
+    shared/
+    layout/
+    auth/
+    dashboard/
+    players/
+    rounds/
+    bets/
+    wallets/
+    payments/
+    transactions/
+    reports/
+    fairness/
+    monitoring/
+    responsible-gaming/
+    users/
+    roles/
+    permissions/
+    audit-logs/
+    settings/
+    profile/
+  layouts/
+  routes/
+    guards/
+  services/
+    api/
+    auth/
+    players/
+    rounds/
+    bets/
+    wallets/
+    payments/
+    transactions/
+    reports/
+    websocket/
+  hooks/
+    auth/
+    dashboard/
+    players/
+    rounds/
+    payments/
+    shared/
+  providers/
+  stores/
+  types/
+  schemas/
+  config/
+  constants/
+  utils/
+  lib/
+
+  App.tsx
+  main.tsx
+  index.css
+  vite-env.d.ts
+```
+
+Planned modules use .gitkeep until their first implementation. Remove it when adding files.
+Use the @/ alias for src imports. Vite, TypeScript and components.json share this mapping.
+
+## Adding a screen
+
+1. Add a PascalCase page ending in Page.tsx to pages/<module>. Compose widgets from components/<module>. Keep Shadcn primitives in components/ui and application-wide components in components/shared.
+2. Register the screen in routes/DashboardRoutes.tsx or routes/AuthRoutes.tsx. Update config/navigation.config.ts for sidebar links. The navigation registry maps each report to a gateway resource and required permission codes.
+3. Let DashboardLayout render the sidebar, header and content outlet. AuthLayout and ErrorLayout have independent outlets. Unknown URLs redirect home.
+4. Put request and response models in types/<module>.types.ts, validation in schemas/<module>.schema.ts and gateway calls in services/<module>/<module>.service.ts.
+5. Use camelCase hooks starting with use in hooks/<module>. Use TanStack Query for server state, mutations and invalidation. Keep shared client state in stores/<module>.store.ts only when needed.
+
+## Providers and integration
+
+AppProviders composes theme, query cache, authentication lifecycle and browser routing.
+Theme preference persists through the aviator-theme key. Keep typography, colors and layout tokens in src/index.css.
+The dashboard owns sidebar state through useLayout.
+
+Import http from @/services/api/http.service and use gateway-relative paths such as /api/auth/me.
+Zod validates configuration when the environment module loads. ApiError.status is zero for failures without an HTTP response. Cancellations remain distinguishable.
+The Zustand session store keeps a bearer token in memory. A matching 401 clears it. AuthProvider clears cached data when the token changes.
+
+The login form posts to /api/auth/login. RequireStaff verifies /api/auth/me before mounting the dashboard. A full page reload requires sign-in again. The root opens the first permitted report. Sign-out clears the local session and query cache. Gateway authorization remains authoritative. Keep monetary amounts and multipliers as decimal strings.
+
+## Verification
+
+- `npm run build` runs TypeScript project compilation and the Vite production build.
+- `npm run lint` runs ESLint.
+- `npm run preview` serves the built frontend. Check deep links, mobile navigation, sidebar collapse, independent scrolling and all three theme settings.
+
+There is currently no automated test script in package.json.
+
+## Staff routes
+
+| Path | Resource or account |
+| --- | --- |
+| /dashboard | /api/admin/overview, refreshed every 30 seconds |
+| /analytics | /api/admin/analytics and daily breakdown |
+| /players | /api/admin/users |
+| /transactions | /api/admin/wallet-transactions |
+| /profile | /api/auth/me |
+| /staff, /roles, /permissions, /audit-logs | Matching /api/admin resource |
+| /rounds, /bets, /deposits, /withdrawals | Matching /api/admin resource |
+| /session, /payments/summary, /config | Read-only session, financial summary and configuration |
+| /game/current, /game/status | Current round and engine status, refreshed every five seconds |
+| /auto-bets, /auto-cashouts | Automatic betting reports |
+| /permissions/audit | Security history with before-ID pagination |
+| /signup | Opens the staff creation dialog for authorized administrators |
+| /signup?type=player | Opens the player registration dialog in the directory |
+
+Use Create staff or Create player from the corresponding directory. Cancel, Escape and Done return to the same directory. The dashboard compares UTC periods of 7, 14 or 30 days. Platform activity and pending counts are current snapshots. Recent transactions are the three latest wallet entries. Dark mode is the default until a preference is saved.
+
+The sidebar and direct route guard use the same permission mapping. Account and round details open from directory rows. A staff administrator selects Operator, Manager or Administrator. Administrator creation uses the dedicated users/admins endpoint. Player creation uses public registration without sending a role or replacing the signed-in staff session.
+
+Use the Roles screen to edit a complete set of permission IDs. A version conflict discards the stale draft and reloads current grants for review. The backend enforces grant restrictions.
+
+Wallet adjustments require a reason and confirmation. Keep the reference when checking an uncertain result against transaction history. Retry the same adjustment from the open panel to reuse its reference. Closing the panel discards the draft.
+
+Filters use local date and time inputs and send UTC timestamps with an exclusive upper bound.
