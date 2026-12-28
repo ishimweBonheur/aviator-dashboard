@@ -1,4 +1,6 @@
-﻿# Aviator administration frontend
+﻿# AviCore Operations Platform
+
+[Branding and screenshots](docs/branding.md)
 
 React, TypeScript, Vite, Tailwind CSS, Shadcn UI and React Router.
 
@@ -10,7 +12,7 @@ Vite embeds public configuration at build time. Never put secrets in VITE variab
 
 | Variable | Local default | Purpose |
 | --- | --- | --- |
-| VITE_API_BASE_URL | http://localhost:7100 | HTTP gateway |
+| VITE_API_URL | http://localhost:7100 | HTTP gateway (`VITE_API_BASE_URL` remains a legacy fallback) |
 | VITE_WS_URL | ws://localhost:7100/ws | Public game event stream |
 
 Use HTTPS and WSS gateway URLs for production. Configure the web host to serve index.html for client-side routes.
@@ -148,10 +150,15 @@ For the opt-in integration test, configure the disposable identity-test gateway 
 | /sessions | Active devices and account-wide sign-out |
 | /profile | /api/auth/me |
 | /staff, /roles, /permissions, /audit-logs | Matching /api/admin resource |
-| /rounds, /bets, /deposits, /withdrawals | Matching /api/admin resource |
+| /deposits, /withdrawals | Matching /api/admin resource |
 | /session, /payments/summary, /config | Read-only session, financial summary and configuration |
-| /game/current, /game/status | Current round and engine status, refreshed every five seconds |
-| /auto-bets, /auto-cashouts | Automatic betting reports |
+| /game/live, /game/status | Protected live monitoring and the existing engine report |
+| /game/rounds, /game/rounds/:id | Paginated admin history, charts and round details |
+| /game/fairness | Published evidence and explicit backend verification |
+| /game/service | Gateway checks for Game Service liveness and readiness |
+| /betting/bets | All matching bets with read-only details |
+| /betting/auto-bets, /betting/auto-cashouts | Automatically placed bets and bets with cashout targets |
+| /betting/service | Betting Service health and readiness |
 | /permissions/audit | Security history with before-ID pagination |
 | /signup | Opens the staff creation dialog for authorized administrators |
 | /signup?type=player | Opens the player registration dialog in the directory |
@@ -165,3 +172,11 @@ Use the Roles screen to edit a complete set of permission IDs. A version conflic
 Wallet adjustments require a reason and confirmation. Keep the reference when checking an uncertain result against transaction history. Retry the same adjustment from the open panel to reuse its reference. Closing the panel discards the draft.
 
 Filters use local date and time inputs and send UTC timestamps with an exclusive upper bound.
+
+See the [Phase 7A Betting Operations report](docs/phase7a-frontend-report.md) for reporting contracts, data scope and screenshots.
+
+See the [Phase 6A integration report](docs/phase6a-frontend-report.md) for Game Operations, screenshots and verification limits. The previous /rounds and /game/current URLs redirect to /game/rounds and /game/live.
+
+The staff monitoring pages (`/game/current`, `/game/status`, `/rounds` and authorized bet reports) connect to the gateway's public WebSocket stream without sending credentials. On connect or reconnect they reconcile a buffered event window with the current-round snapshot through the gateway. Bet and cashout event notifications refresh only the existing permission-protected reports; the administration dashboard does not expose gameplay or financial controls.
+
+See [frontend realtime integration](docs/frontend-realtime-integration.md) and [Phase 5B report](docs/phase5b-frontend-report.md) for implementation details and verification limits.

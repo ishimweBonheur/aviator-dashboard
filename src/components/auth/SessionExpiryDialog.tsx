@@ -1,4 +1,5 @@
-﻿import { Dialog } from 'radix-ui'
+import BrandLogo from '@/components/branding/BrandLogo'
+import { Dialog } from 'radix-ui'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { deadline, expired, handleTerminal, refresh, signOut } from '@/services/auth/session.service'
@@ -34,6 +35,7 @@ export default function SessionExpiryDialog({ active }: { active: boolean }) {
     <Dialog.Portal>
       <Dialog.Overlay className="fixed inset-0 z-[60] bg-overlay/70"/>
       <Dialog.Content className="fixed top-1/2 left-1/2 z-[61] grid w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-card p-6">
+        <BrandLogo size={152}/>
         <Dialog.Title className="type-section">Session ending soon</Dialog.Title>
         <Dialog.Description>
           {absolute ? 'Your session ends' : 'Your inactivity deadline is'} at {new Date(warning).toLocaleTimeString()}.

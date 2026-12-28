@@ -29,7 +29,7 @@ export default function SidebarNav({ rail }: { rail: boolean }) {
               }}>
               <Icon />{!rail && <>{item.label}<ChevronDown className={`ml-auto transition-transform ${open ? 'rotate-180' : ''}`}/></>}
             </button> :
-            <NavLink end to={item.path} onClick={close} aria-label={item.label} className="nav-item">
+            <NavLink end={item.path !== '/game/rounds'} to={item.path} onClick={close} aria-label={item.label} className="nav-item">
               <Icon />{!rail && item.label}
             </NavLink>
           return <div key={item.label}>

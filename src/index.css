@@ -6,9 +6,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --brand-red: #991B1B;
+  --brand-deep: #7F1D1D;
+  --brand-accent: #DC2626;
+  --brand-dark: #080808;
+  --brand-light: #F5F5F7;
+  --brand-white: #FFFFFF;
   color-scheme: light;
   --auth-background: #F8F9FB;
-  --auth-panel: #991B1B;
+  --auth-panel: var(--brand-red);
   --auth-panel-foreground: #FFFFFF;
   --auth-start: #D52C39;
   --auth-end: #570B18;
@@ -16,27 +22,27 @@
   --auth-input: var(--input-background);
   --auth-border: var(--input);
   --auth-muted: #606977;
-  --background: #FFFFFF;
+  --background: var(--brand-white);
   --foreground: #1F2937;
-  --primary: #B91C1C;
+  --primary: var(--brand-red);
   --primary-hover: #7F1D1D;
-  --primary-foreground: #FFFFFF;
+  --primary-foreground: var(--brand-white);
   --brand-muted: #FEF2F2;
   --link: #B91C1C;
   --link-hover: #7F1D1D;
   --secondary: #F3F4F6;
   --secondary-foreground: var(--foreground);
-  --sidebar: #991B1B;
-  --sidebar-foreground: #FFFFFF;
-  --sidebar-active: #FFFFFF;
-  --sidebar-active-foreground: #991B1B;
+  --sidebar: var(--brand-red);
+  --sidebar-foreground: var(--brand-white);
+  --sidebar-active: var(--brand-white);
+  --sidebar-active-foreground: var(--brand-red);
   --sidebar-hover: #B91C1C;
   --sidebar-border: #FFFFFF38;
-  --header: #FFFFFF;
+  --header: var(--brand-white);
   --header-foreground: var(--foreground);
   --header-border: #E5E7EB;
-  --content: #F5F5F7;
-  --card: #FFFFFF;
+  --content: var(--brand-light);
+  --card: var(--brand-white);
   --card-foreground: var(--foreground);
   --elevated: #FFFFFF;
   --border: #E5E7EB;
@@ -83,19 +89,19 @@
   --auth-start: #B92435;
   --auth-end: #390912;
   --auth-muted: var(--muted-foreground);
-  --background: #080808;
+  --background: var(--brand-dark);
   --foreground: #F5F5F5;
-  --primary: #DC2626;
+  --primary: var(--brand-accent);
   --primary-hover: #B91C1C;
   --brand-muted: #321818;
   --link: #F87171;
   --link-hover: #FCA5A5;
   --secondary: #202020;
-  --sidebar: #7F1D1D;
-  --sidebar-hover: #991B1B;
+  --sidebar: var(--brand-deep);
+  --sidebar-hover: var(--brand-red);
   --header: #0D0D0D;
   --header-border: #252525;
-  --content: #080808;
+  --content: var(--brand-dark);
   --card: #111111;
   --elevated: #181818;
   --input-background: #161616;
@@ -123,6 +129,8 @@
 }
 
 @theme inline {
+  --color-brand: var(--brand-red);
+  --color-brand-inverse: var(--brand-white);
   --color-auth-background: var(--auth-background);
   --color-auth-panel: var(--auth-panel);
   --color-auth-panel-foreground: var(--auth-panel-foreground);
@@ -282,7 +290,7 @@
   :root { --motion: 0ms; }
   * { animation-duration: 0ms !important; transition-duration: 0ms !important; }
 }
-@utility type-auth-heading { @apply font-heading text-[1.875rem] leading-9 font-bold tracking-tight; }
+@utility type-auth-heading { @apply font-heading text-[1.875rem] leading-9 font-extrabold tracking-tight; }
 @layer components {
   .auth-panel {
     @apply bg-auth-panel text-auth-panel-foreground;
@@ -301,3 +309,8 @@
   .dashboard-surface .overview-card { @apply gap-3 rounded-xl p-4; }
   .dashboard-surface .overview-card:has(.type-header) { @apply gap-1; }
 }
+
+@layer components {
+  .game-field { @apply max-w-full rounded-md border bg-background px-3 py-2 type-control focus-visible:outline-ring; }
+}
+.game-panel { @apply min-w-0 gap-4 p-4 sm:p-5; }

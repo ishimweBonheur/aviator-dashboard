@@ -1,4 +1,6 @@
-﻿import type { RouteObject } from 'react-router-dom'
+import { bettingRoutes } from './BettingRoutes'
+import { gameRoutes } from './GameRoutes'
+import type { RouteObject } from 'react-router-dom'
 import ProtectedRoute from '@/routes/guards/ProtectedRoute'
 import PermissionRoute from '@/routes/guards/PermissionRoute'
 import DashboardLayout from '@/layouts/DashboardLayout'
@@ -15,7 +17,9 @@ export const dashboardRoutes: RouteObject = {
     { index: true, element: null },
     { path: '/signup', element: <PermissionRoute permissions={['staff.manage']}><SignupPage /></PermissionRoute> },
     { element: <DashboardLayout />, children: [
-      ...pages.map(page => ({
+      gameRoutes,
+      ...bettingRoutes,
+      ...pages.filter(page => !page.path.startsWith('/betting/')).filter(page => !page.path.startsWith('/game/') || page.resource === 'game/status').map(page => ({
         path: page.path,
         element: <PermissionRoute permissions={page.permissions}>
           {page.resource === 'overview' ? <OverviewPage /> : <DashboardPage key={page.path} page={page} />}

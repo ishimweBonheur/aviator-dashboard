@@ -1,4 +1,5 @@
-﻿import { useEffect, useLayoutEffect, type ReactNode } from 'react'
+import BrandLogo from '@/components/branding/BrandLogo'
+import { useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 import { useAuthStore } from '@/stores/auth.store'
@@ -38,11 +39,13 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   if (status === 'initializing' || status === 'signing-out') {
-    return <main className="grid min-h-dvh place-items-center bg-content" role="status">
+    return <main className="grid min-h-dvh place-items-center content-center gap-4 bg-content" role="status">
+      <BrandLogo/>
       {status === 'initializing' ? 'Checking your session…' : 'Signing out…'}
     </main>
   }
   if (status === 'unavailable') return <main className="mx-auto grid min-h-dvh max-w-sm content-center gap-4 p-6">
+    <BrandLogo size={152}/>
     <h1 className="type-section">{pendingLogout ? 'Sign-out incomplete' : 'Session service unavailable'}</h1>
     <p role="alert">{error}</p>
     <Button onClick={() => pendingLogout ? signOut(pendingLogout) : refresh().catch(() => {})}>

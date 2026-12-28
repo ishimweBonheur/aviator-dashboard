@@ -1,5 +1,8 @@
-﻿import { useAccount } from '@/hooks/auth/useSession'
-import { ChevronsUpDown, PanelLeftClose, PanelLeftOpen, Send } from 'lucide-react'
+import BrandLogo from '@/components/branding/BrandLogo'
+import { brandConfig } from '@/config/brand.config'
+import BrandIcon from '@/components/branding/BrandIcon'
+import { useAccount } from '@/hooks/auth/useSession'
+import { ChevronsUpDown, PanelLeftClose } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import Hint from '@/components/layout/Hint'
 import SidebarNav from '@/components/layout/SidebarNav'
@@ -16,13 +19,10 @@ export default function Sidebar({ mobile = false }: { mobile?: boolean }) {
   return (
     <div className="sidebar overflow-hidden whitespace-nowrap">
       <div className="flex h-20 shrink-0 items-center justify-between border-b border-sidebar-border px-5">
-        {!rail && <div className="flex items-center gap-2.5 type-brand text-sidebar-foreground">
-          <Send className="size-10 rounded-lg bg-sidebar-hover p-2 shadow-sm" />
-          <span>Aviator<small className="block type-caption">Administration</small></span>
-        </div>}
-        {!mobile && <Hint label={collapseLabel}>
-          <button aria-label={collapseLabel} onClick={toggle} className="rounded-md p-2 hover:bg-sidebar-hover">
-            {rail ? <PanelLeftOpen size={19}/> : <PanelLeftClose size={19}/>}
+        {!rail && <BrandLogo variant="white" size={178}/>}
+        {!mobile && <Hint label={rail ? brandConfig.name + " · " + collapseLabel : collapseLabel}>
+          <button aria-label={collapseLabel} onClick={toggle} className={rail ? "mx-auto flex shrink-0 rounded-md hover:bg-sidebar-hover" : "rounded-md p-2 hover:bg-sidebar-hover"}>
+            {rail ? <BrandIcon variant="white" size={32} alt=""/> : <PanelLeftClose size={19}/>}
           </button>
         </Hint>}
       </div>

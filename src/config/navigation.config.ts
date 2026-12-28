@@ -1,4 +1,4 @@
-﻿import { LayoutDashboard, Users, ShieldCheck, Activity, ChartNoAxesCombined, UserRound, History, Ticket, Wallet, CreditCard } from 'lucide-react'
+﻿import { LayoutDashboard, Users, ShieldCheck, Activity, ChartNoAxesCombined, UserRound, History, Radio, Server, Fingerprint, Ticket, Repeat2, Target, Wallet, CreditCard } from 'lucide-react'
 import type { Group, Page } from '@/types/navigation.types'
 
 function page(label: string, resource: string, permission: string, pagination?: Page['pagination']): Page {
@@ -15,17 +15,22 @@ const groups: Group[] = [
     { ...page('Admin session', 'session', 'dashboard.view'), icon: UserRound },
     { ...page('Analytics', 'analytics', 'reports.view'), icon: ChartNoAxesCombined },
   ] },
+  { title: 'Game Operations', items: [
+    { ...page('Live Game', 'game/live', 'rounds.view'), icon: Radio },
+    { ...page('Game Rounds', 'game/rounds', 'rounds.view'), icon: History },
+    { ...page('Game Fairness', 'game/fairness', 'rounds.view'), icon: Fingerprint },
+    { ...page('Game Service', 'game/service', 'rounds.view'), icon: Server },
+  ] },
+  { title: 'Betting Operations', items: [
+    { ...page('All Bets', 'betting/bets', 'reports.view'), icon: Ticket },
+    { ...page('Auto Bets', 'betting/auto-bets', 'reports.view'), icon: Repeat2 },
+    { ...page('Auto Cashouts', 'betting/auto-cashouts', 'reports.view'), icon: Target },
+  ] },
+  { title: 'System Monitoring', items: [
+    { ...page('Betting Service', 'betting/service', 'reports.view'), icon: Server },
+    { ...page('Engine status', 'game/status', 'rounds.view'), icon: Activity },
+  ] },
   { title: 'Operations', items: [
-    { label: 'Game monitoring', icon: History, children: [
-      page('Live game', 'game/current', 'rounds.view'),
-      page('Engine status', 'game/status', 'rounds.view'),
-      page('Rounds', 'rounds', 'rounds.view', 'page'),
-    ] },
-    { label: 'Betting', icon: Ticket, children: [
-      page('Bets', 'bets', 'reports.view', 'page'),
-      page('Auto bets', 'auto-bets', 'reports.view', 'page'),
-      page('Auto cashouts', 'auto-cashouts', 'reports.view', 'page'),
-    ] },
     { label: 'Payments', icon: CreditCard, children: [
       page('Financial overview', 'payments/summary', 'payments.summary'),
       page('Deposits', 'deposits', 'payments.review', 'page'),

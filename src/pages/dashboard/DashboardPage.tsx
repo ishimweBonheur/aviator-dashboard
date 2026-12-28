@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import ReportTable from '@/components/dashboard/ReportTable'
 import { useReport } from '@/hooks/dashboard/useReport'
+import RealtimeMonitor from '@/components/dashboard/RealtimeMonitor'
+import { readPublicGameSnapshot } from '@/services/api/game.service'
 import type { Page } from '@/types/navigation.types'
 
 export default function DashboardPage({ page }: { page: Page }) {
@@ -14,6 +16,7 @@ export default function DashboardPage({ page }: { page: Page }) {
   const [filters, setFilters] = useState<Record<string, string>>({})
   const [history, setHistory] = useState([0])
   const { data, isError, isFetching, refetch } = useReport(page, history.at(-1) ?? 0, filters)
+  const monitorRealtime = page.resource === 'game/status'
   const next = data?.next
   return <div className="space-y-5">
     <div className="summary flex flex-wrap items-center justify-between gap-3 rounded-lg p-5">
@@ -22,6 +25,8 @@ export default function DashboardPage({ page }: { page: Page }) {
         ['users','staff'].includes(page.resource) && <CreateAccountDialog player={page.resource === 'users'}/>}
       <Button variant="outline" disabled={isFetching} onClick={() => refetch()}><RefreshCw/>Refresh</Button>
     </div>
+    {monitorRealtime && <RealtimeMonitor syncSnapshot={readPublicGameSnapshot}
+      showBetsLink={account.permissions.includes('reports.view')}/>}
     <ReportFilters page={page} apply={values => { setHistory([0]); setFilters(values) }} />
     {isError ? <p role="alert">Could not load this report. Check your access or refresh to retry.</p>
       : !data ? <p role="status">Loading…</p> : <>

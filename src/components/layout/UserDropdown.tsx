@@ -1,4 +1,5 @@
-﻿import { useTheme, themes } from '@/hooks/shared/useTheme'
+import { brandConfig } from '@/config/brand.config'
+import { useTheme, themes } from '@/hooks/shared/useTheme'
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -31,7 +32,7 @@ export default function UserDropdown() {
         </PermissionGate>
         <DropdownMenuItem asChild><Link to="/sessions">Active sessions</Link></DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Theme</DropdownMenuLabel>
+        <DropdownMenuLabel>{brandConfig.name} theme</DropdownMenuLabel>
         <DropdownMenuRadioGroup value={theme} onValueChange={value => {
           const next = themes.find(option => option === value)
           if (next) setTheme(next)
