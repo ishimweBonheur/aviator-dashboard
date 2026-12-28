@@ -27,14 +27,14 @@ export default function Sidebar({ mobile = false }: { mobile?: boolean }) {
         </Hint>}
       </div>
       <SidebarNav rail={rail} />
-      <div className="border-t border-sidebar-border p-2">
+      {user.permissions.includes('profile.view') && <div className="border-t border-sidebar-border p-2">
         <Hint label={profile.label}>
           <NavLink aria-label={profile.label} to={profile.path} onClick={close} className="flex items-center gap-3 rounded-md border border-sidebar-border p-2 hover:bg-sidebar-hover">
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sidebar-active font-semibold text-sidebar-active-foreground">{user.initials}</span>
             {!rail && <><span className="flex min-w-0 flex-col"><strong className="truncate type-title text-sidebar-foreground">{user.name}</strong><span className="type-caption">{user.role}</span></span><ChevronsUpDown className="ml-auto size-4"/></>}
           </NavLink>
         </Hint>
-      </div>
+      </div>}
     </div>
   )
 }

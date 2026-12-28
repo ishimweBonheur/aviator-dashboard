@@ -10,17 +10,17 @@ export default function SignupForm({ player, onClose }: { player: boolean; onClo
   const { register, control, submit, created, formState: { errors, isSubmitting } } = useSignup(player)
   const password = useWatch({ control, name: 'password', defaultValue: '' })
   if (created) return <div role="status" className="space-y-4">
-    <p className="text-success-text">{created.role} account #{created.id} created.</p>
+    <p className="text-success-text">{'status' in created ? 'Registration request accepted.' : created.role + ' account #' + created.id + ' created.'}</p>
     <Button onClick={onClose}>Done</Button>
   </div>
   return <form className="auth-form sm:grid-cols-2 sm:gap-4 " noValidate onSubmit={submit} aria-busy={isSubmitting}>
-    <AuthField label="Full name" autoComplete="name" placeholder="First and last name"
-      {...register('fullName')} error={errors.fullName?.message}/>
+    <AuthField label="First name" autoComplete="given-name" {...register('first_name')} error={errors.first_name?.message}/>
+    <AuthField label="Last name" autoComplete="family-name" {...register('last_name')} error={errors.last_name?.message}/>
     <AuthField label="Email address" type="email" autoComplete="email" placeholder="name@company.com"
       {...register('email')} error={errors.email?.message}/>
-    <AuthField className={player ? 'sm:col-span-2' : ''} label="Phone (optional)" type="tel" autoComplete="tel" required={false}
+    <AuthField label="Phone (optional)" type="tel" autoComplete="tel" required={false}
       {...register('phone')} error={errors.phone?.message}/>
-    {!player && <label className="grid content-start gap-2">Staff role
+    {!player && <label className="grid content-start gap-2 sm:col-span-2">Staff role
       <select {...register('role')} className="h-11 rounded-lg border border-auth-border bg-auth-input px-3">
         <option value="OPERATOR">Operator</option>
         <option value="MANAGER">Manager</option>

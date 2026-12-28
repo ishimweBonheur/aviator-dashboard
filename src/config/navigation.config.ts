@@ -5,6 +5,8 @@ function page(label: string, resource: string, permission: string, pagination?: 
   return { label, path: '/' + resource, resource, permissions: [permission], pagination }
 }
 
+export const sessions = { ...page('Active sessions', 'sessions', 'profile.view'), permissions: [] }
+
 export const profile = { ...page('My profile', 'profile', 'profile.view'), icon: UserRound }
 
 const groups: Group[] = [
@@ -51,7 +53,7 @@ export const pages: Page[] = groups.flatMap(group =>
 )
 
 export function canView(page: Page, permissions: string[]) {
-  return page.permissions.some(code => permissions.includes(code))
+  return !page.permissions.length || page.permissions.some(code => permissions.includes(code))
 }
 
 export function visibleGroups(permissions: string[]) {

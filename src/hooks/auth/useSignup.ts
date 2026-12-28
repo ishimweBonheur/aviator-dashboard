@@ -8,7 +8,7 @@ import { ApiError } from '@/services/api/ApiError'
 import type { SignupValues } from '@/types/auth.types'
 
 export function useSignup(player: boolean) {
-  const [created, setCreated] = useState<{ id: number; role: string }>()
+  const [created, setCreated] = useState<Awaited<ReturnType<typeof createAccount>>>()
   const form = useForm<SignupValues>({ resolver: zodResolver(signup), defaultValues: { role: player ? 'USER' : 'OPERATOR' } })
   const client = useQueryClient()
   const submit = form.handleSubmit(async values => {
@@ -19,8 +19,9 @@ export function useSignup(player: boolean) {
       void client.invalidateQueries({ queryKey: ['admin'] })
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0
-      if (status === 403) void client.invalidateQueries({ queryKey: ['session'] })
-      const message = status === 409 ? 'Account conflict. Check whether this email is already registered.'
+      const message = player && status === 409 ? 'The registration request could not be confirmed.'
+        : status === 429 && error instanceof ApiError ? error.message
+        : status === 409 ? 'Account conflict. Check whether this email is already registered.'
         : status === 403 ? 'Staff creation requires additional access.'
         : status === 400 ? 'The server rejected these account details. Check all fields.'
         : 'Could not confirm account creation. Check the directory before retrying.'

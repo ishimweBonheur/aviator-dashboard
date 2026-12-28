@@ -1,4 +1,5 @@
-﻿import { useState } from 'react'
+﻿import { syncProfile } from '@/services/auth/session.service'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { getAccess, replaceAccess } from '@/services/api/management.service'
@@ -24,6 +25,7 @@ export default function PermissionEditor({ id, close }: { id: number; close: () 
     mutationFn: ({ version, ids }: { version: number; ids: number[] }) => replaceAccess(id, version, ids),
     onSuccess: () => {
       close()
+      void syncProfile().catch(() => {})
       void client.invalidateQueries()
     },
     onError: error => {

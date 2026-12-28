@@ -10,7 +10,7 @@ Vite embeds public configuration at build time. Never put secrets in VITE variab
 
 | Variable | Local default | Purpose |
 | --- | --- | --- |
-| VITE_API_URL | http://localhost:7100 | HTTP gateway |
+| VITE_API_BASE_URL | http://localhost:7100 | HTTP gateway |
 | VITE_WS_URL | ws://localhost:7100/ws | Public game event stream |
 
 Use HTTPS and WSS gateway URLs for production. Configure the web host to serve index.html for client-side routes.
@@ -119,9 +119,13 @@ The dashboard owns sidebar state through useLayout.
 
 Import http from @/services/api/http.service and use gateway-relative paths such as /api/auth/me.
 Zod validates configuration when the environment module loads. ApiError.status is zero for failures without an HTTP response. Cancellations remain distinguishable.
-The Zustand session store keeps a bearer token in memory. A matching 401 clears it. AuthProvider clears cached data when the token changes.
+AuthProvider initializes one in-memory Zustand session before protected content can mount. The login form sends remember_me. The gateway sets a host-only HttpOnly cookie. On reload a single refresh operation returns the access token, session and current permissions. Neither credentials nor profile data are persisted by the application. A non-sensitive pending sign-out flag prevents session restoration after an unconfirmed logout.
 
-The login form posts to /api/auth/login. RequireStaff verifies /api/auth/me before mounting the dashboard. A full page reload requires sign-in again. The root opens the first permitted report. Sign-out clears the local session and query cache. Gateway authorization remains authoritative. Keep monetary amounts and multipliers as decimal strings.
+Use a browser with Web Locks on localhost or HTTPS. All tabs sharing one frontend origin serialize login, refresh and logout. Each tab obtains its own access token from the gateway. BroadcastChannel distributes session events and deadline updates without broadcasting access tokens. Run only one frontend origin per cookie host. Cross-origin requests require credentialed CORS for the exact frontend origin at both the gateway and Auth Service. Deploy the persistent session migration and matching gateway and service versions together. HTTP 410 on /api/auth/refresh indicates an incompatible deployment.
+
+ProtectedRoute checks an active staff identity. PermissionRoute and PermissionGate apply effective grants. The root opens the first permitted report. The backend remains authoritative. Account changes clear query data. Only GET and HEAD requests explicitly rejected for an expired access token can be replayed once. Reports pause automatic polling after 15 seconds without input or when the tab is hidden. Session expiry is determined by the returned idle and absolute deadlines.
+
+Keep monetary amounts and multipliers as decimal strings.
 
 ## Verification
 
@@ -129,7 +133,9 @@ The login form posts to /api/auth/login. RequireStaff verifies /api/auth/me befo
 - `npm run lint` runs ESLint.
 - `npm run preview` serves the built frontend. Check deep links, mobile navigation, sidebar collapse, independent scrolling and all three theme settings.
 
-There is currently no automated test script in package.json.
+Run `npm run typecheck` to check the app and Playwright tests. Run `npm test` with Chrome installed to run the contract tests. The suite uses its own Vite server on localhost:5198. Screenshots go to docs/screenshots. Set CHROME_CHANNEL to choose a different installed Chromium channel.
+
+For the opt-in integration test, configure the disposable identity-test gateway on localhost:27100 with localhost:5198 allowed for credentialed requests. Set AVIATOR_TEST_GATEWAY to isolated before running npm test. This creates a random player only in that temporary environment and tests the real cookie flow. Never point it at shared or production data.
 
 ## Staff routes
 
@@ -139,6 +145,7 @@ There is currently no automated test script in package.json.
 | /analytics | /api/admin/analytics and daily breakdown |
 | /players | /api/admin/users |
 | /transactions | /api/admin/wallet-transactions |
+| /sessions | Active devices and account-wide sign-out |
 | /profile | /api/auth/me |
 | /staff, /roles, /permissions, /audit-logs | Matching /api/admin resource |
 | /rounds, /bets, /deposits, /withdrawals | Matching /api/admin resource |

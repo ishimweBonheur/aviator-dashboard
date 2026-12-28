@@ -1,10 +1,9 @@
-﻿import SignupPage from '@/pages/auth/SignupPage'
-import type { RouteObject } from 'react-router-dom'
+﻿import type { RouteObject } from 'react-router-dom'
 import AuthLayout from '@/layouts/AuthLayout'
+import GuestRoute from '@/routes/guards/GuestRoute'
 import LoginPage from '@/pages/auth/LoginPage'
 
 export const authRoutes: RouteObject = {
-  element: <AuthLayout />,
-  children: [{ path: '/signup', element: <SignupPage /> }, { path: '/login', element: <LoginPage /> }],
+  element: <GuestRoute />,
+  children: [{ element: <AuthLayout />, children: [{ path: '/login', element: <LoginPage /> }] }],
 }
-

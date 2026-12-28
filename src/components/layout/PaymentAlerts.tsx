@@ -1,4 +1,5 @@
-﻿import { Bell } from 'lucide-react'
+﻿import { useActivity } from '@/hooks/auth/useActivity'
+import { Bell } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { readPending } from '@/services/reports/overview.service'
@@ -8,9 +9,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigg
 
 export default function PaymentAlerts() {
   const { permissions } = useAccount()
+  const active = useActivity()
   const enabled = permissions.includes('payments.summary')
   const { data, isError } = useQuery({
-    queryKey: ['admin','payments/summary','pending'], enabled, queryFn: readPending, refetchInterval: 60000,
+    queryKey: ['admin','payments/summary','pending'], enabled, queryFn: readPending, refetchInterval: active ? 60000 : false,
   })
   if (!enabled) return null
   const count = data ? data.deposits + data.withdrawals : 0

@@ -1,4 +1,5 @@
-﻿import { useState } from 'react'
+﻿import PermissionGate from '@/components/auth/PermissionGate'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet'
@@ -42,10 +43,10 @@ export default function RecordActions({ resource, item }: { resource: string; it
         : resource === 'rounds' ? <RemoteDetails resource="rounds" id={id}/>
         : directory ? <>
           <AccountActions id={id} role={String(item.role)} status={String(item.status)}/>
-          {permissions.includes('permissions.manage') && <details>
+          <PermissionGate permission="permissions.manage"><details>
             <summary className="cursor-pointer type-title">Effective permissions</summary>
             <RemoteDetails resource="effective" id={id}/>
-          </details>}
+          </details></PermissionGate>
           {permissions.includes(resource === 'users' ? 'players.view' : 'staff.manage')
             ? <RemoteDetails resource="users" id={id}/> : <Details value={item}/>}
         </> : <Details value={item}/>}

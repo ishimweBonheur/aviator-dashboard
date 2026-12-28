@@ -1,7 +1,6 @@
 ﻿import { create } from 'zustand'
 import type { AuthState } from '@/types/auth.types'
 
-export const useAuthStore = create<AuthState>(set => ({
-  token: null,
-  setToken: token => set({ token }),
+export const useAuthStore = create<AuthState>(() => ({
+  grant: null, status: 'initializing', error: null, pendingLogout: null,
 }))

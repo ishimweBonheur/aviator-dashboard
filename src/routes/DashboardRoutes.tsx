@@ -1,18 +1,28 @@
-﻿import OverviewPage from '@/pages/dashboard/OverviewPage'
-import type { RouteObject } from 'react-router-dom'
-import RequireStaff from '@/routes/guards/RequireStaff'
+﻿import type { RouteObject } from 'react-router-dom'
+import ProtectedRoute from '@/routes/guards/ProtectedRoute'
+import PermissionRoute from '@/routes/guards/PermissionRoute'
+import DashboardLayout from '@/layouts/DashboardLayout'
+import OverviewPage from '@/pages/dashboard/OverviewPage'
 import DashboardPage from '@/pages/dashboard/DashboardPage'
 import ProfilePage from '@/pages/profile/ProfilePage'
-import { pages, profile } from '@/config/navigation.config'
+import SessionsPage from '@/pages/profile/SessionsPage'
+import SignupPage from '@/pages/auth/SignupPage'
+import { pages, profile, sessions } from '@/config/navigation.config'
 
 export const dashboardRoutes: RouteObject = {
-  element: <RequireStaff />,
+  element: <ProtectedRoute />,
   children: [
-    { index: true },
-    ...pages.map(page => ({
-      path: page.path,
-      element: page.resource === 'overview' ? <OverviewPage /> : <DashboardPage key={page.path} page={page} />,
-    })),
-    { path: profile.path, element: <ProfilePage /> },
+    { index: true, element: null },
+    { path: '/signup', element: <PermissionRoute permissions={['staff.manage']}><SignupPage /></PermissionRoute> },
+    { element: <DashboardLayout />, children: [
+      ...pages.map(page => ({
+        path: page.path,
+        element: <PermissionRoute permissions={page.permissions}>
+          {page.resource === 'overview' ? <OverviewPage /> : <DashboardPage key={page.path} page={page} />}
+        </PermissionRoute>,
+      })),
+      { path: profile.path, element: <PermissionRoute permissions={profile.permissions}><ProfilePage /></PermissionRoute> },
+      { path: sessions.path, element: <SessionsPage /> },
+    ] },
   ],
 }
